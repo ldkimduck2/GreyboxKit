@@ -264,7 +264,7 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
 <p>Every step of a stair has the same height. New stairs start 300 cm high and 150 cm wide; the default 16 cm step height and 28 cm depth can be changed in the settings.</p>
 <ul class="plain">
 <li><b>Forms</b>: Straight, L-Shape, U-Shape, Curved, Spiral, Custom. Turn Left / Right flips the direction.</li>
-<li><b>Dots</b>: green sets the height (the rise stays, the step count follows); a length dot changes only the treads (rise, step count and width stay; the step count changes only when the tread would leave the standard). L stairs have a dot at the foot of the first flight and at the end of the second, one for each flight's length; U stairs one at the foot. The width dots at the sides of the first and last step move only the edge you drag. Straight and curved stairs set the bottom and top width separately; L and U stairs have one width. Purple is the spiral radius. The steps always stay within the standard (rise 13-19 cm, tread 25-36 cm, 2 x rise + tread 60-66 cm); a length the standard cannot fill is not stretched further.</li>
+<li><b>Dots</b>: green sets the height (the rise stays, the step count follows); a length dot adds or removes steps (the rise, tread and width you set stay; the height follows a step at a time). L stairs have a dot at the foot of the first flight and at the end of the second, one for each flight's length; U stairs one at the foot. The width dots at the sides of the first and last step move only the edge you drag. Straight and curved stairs set the bottom and top width separately; L and U stairs have one width. Purple is the spiral radius. When the stairs refit to a scaled box (scale gizmo), the steps always stay within the standard (rise 13-19 cm, tread 25-36 cm, 2 x rise + tread 60-66 cm).</li>
 <li><b>Edit Path</b>: shows the line the stairs follow. Drag white points to bend it; click a small + to add a point. A middle point's radius of 0 makes a landing; above 0 curves the turn.</li>
 <li><b>Step size</b>: Standard 16/28, Gentle 15/31, Steep 20/21. Turns orange when 2×height+depth is more than 4 cm from 61 cm.</li>
 </ul>
@@ -427,8 +427,15 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:20px}
 (function(){
 const side=document.querySelector('.side'),links=[...side.querySelectorAll('a')],pages=[...document.querySelectorAll('.page')],intro=document.querySelector('.intro'),none=document.querySelector('.none');
 for(const c of document.querySelectorAll('.stack td')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}
-const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))}},{rootMargin:'-70px 0px -70% 0px'});
-pages.forEach(p=>io.observe(p));
+// Which page is being read: the last one whose top has passed a line a third down the window; at the very bottom,
+// the last one shown (short last pages never reach that line). Once per frame, only while scrolling.
+let cur='',tick=0;
+const spy=()=>{tick=0;const shown=pages.filter(p=>!p.hidden&&p.offsetParent);if(!shown.length)return;const line=innerHeight*0.33;let id=shown[0].id;
+for(const p of shown){if(p.getBoundingClientRect().top<=line)id=p.id;else break}
+if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)id=shown[shown.length-1].id;
+if(id===cur)return;cur=id;let on=null;for(const a of links){const m=a.dataset.id===id;a.classList.toggle('on',m);if(m)on=a}
+if(on){const r=on.getBoundingClientRect(),s=side.getBoundingClientRect();if(r.top<s.top+8||r.bottom>s.bottom-8)on.scrollIntoView({block:'nearest'})}};
+addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(spy)},{passive:true});addEventListener('resize',spy);spy();
 document.querySelector('.menu').onclick=()=>side.classList.toggle('open');
 links.forEach(a=>a.addEventListener('click',()=>side.classList.remove('open')));
 const strip=el=>{for(const m of el.querySelectorAll('mark'))m.replaceWith(...m.childNodes);el.normalize()};
@@ -437,7 +444,7 @@ for(const [n,i] of hits){const r=document.createRange();r.setStart(n,i);r.setEnd
 document.querySelector('.srch input').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();let any=false;
 pages.forEach(p=>{strip(p);const hit=!q||p.textContent.toLowerCase().includes(q);p.hidden=!hit;if(hit){any=true;if(q)mark(p,q)}});
 links.forEach(a=>a.classList.toggle('dim',!!q&&document.getElementById(a.dataset.id).hidden));
-intro.hidden=!!q;none.style.display=any?'none':'block';if(q)window.scrollTo({top:0})});
+intro.hidden=!!q;none.style.display=any?'none':'block';if(q)window.scrollTo({top:0});cur='';spy()});
 })();
 </script></body>
 </html>
