@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="description" content="GreyboxKit - UE 5.8 level-design blockout plugin by Duck2">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GreyboxKit Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e4e4e1,#1b1c1e);--card:light-dark(#f4f4f2,#242528);--ink:light-dark(#1d1e20,#e9e9e6);--mute:light-dark(#55575b,#a4a6aa);--rule:light-dark(#c4c4c0,#3a3c40);--or:#f26b1d;--cy:#1fb8d8;--gr:#5cc45c;--pk:#ff5fa8;--face:light-dark(#b9b9b5,#55575b);--face2:light-dark(#a3a39f,#46484c);--face3:light-dark(#cfcfcb,#66686c);--grid:light-dark(#8e8e8a,#77797d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans","Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h1 b{color:var(--or)}
+h2{font-size:28px;line-height:1.15;letter-spacing:-.01em;margin:0 0 14px}
+h3{font-size:18px;margin:24px 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;font-size:15px}
+.facts span{white-space:nowrap}
+.facts b{color:var(--or)}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-block:1px solid var(--rule)}
+.nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);max-width:1340px;margin:0 auto}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:15px}
+.nav a:hover,.nav a:focus-visible{background:var(--card);outline:2px solid var(--or);outline-offset:-2px}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center;margin-top:28px}
+.pic{background:var(--card);border-radius:14px;padding:10px}
+.pic svg{display:block;width:100%;height:auto}
+.pic text{font:600 15px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:5px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.legend li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start}
+.legend i{width:18px;height:18px;margin-top:4px;border:2px solid #0006;display:block}
+.legend .r{border-radius:50%;background:#fff}
+.legend b{display:block}
+.legend span{color:var(--mute);font-size:15px}
+section{border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 44px}
+.card{background:var(--card);border-radius:12px;padding:18px 20px}
+.card h3{margin-top:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin:3px 0}
+kbd{font:600 13px/1 Consolas,monospace;background:var(--card);border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;padding:3px 6px;white-space:nowrap}
+.ui{font-weight:600;white-space:nowrap}
+code{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{border-left:4px solid var(--or);background:var(--card);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;max-width:80ch}
+.small{font-size:14px;color:var(--mute)}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:20px">
+<div class="wrap">
+<h1><b>GreyboxKit</b> documentation</h1><p style="margin:0 0 8px"><a href="../">한국어</a></p>
+<p class="lead">An Unreal Engine 5 editor plugin for blocking out levels right in the viewport. Place blocks, drag dots to change size, corners and bends, and build stairs, splines and holes on one screen.</p>
+<div class="facts"><span>Engine <b>UE 5.8</b></span><span>Platform <b>Win64</b></span><span>Version <b>1.0.0</b></span><span>Turn on <b>Level Editor toolbar › Greybox</b></span></div>
+
+<div class="hero">
+<div class="pic" aria-label="A selected block and its handle dots">
+<svg viewBox="0 0 640 430" role="img">
+<defs>
+<pattern id="gt" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="matrix(1,.53,-1,.53,0,0)"><path d="M0 0H34M0 0V34" stroke="var(--grid)" stroke-width="1.2" fill="none"/></pattern>
+<pattern id="gl" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="matrix(1,.53,0,1,0,0)"><path d="M0 0H34M0 0V34" stroke="var(--grid)" stroke-width="1.2" fill="none"/></pattern>
+<pattern id="gr" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="matrix(1,-.53,0,1,0,0)"><path d="M0 0H34M0 0V34" stroke="var(--grid)" stroke-width="1.2" fill="none"/></pattern>
+</defs>
+<ellipse cx="320" cy="392" rx="230" ry="26" fill="#0002"/>
+<polygon points="320,70 500,165 320,260 140,165" fill="var(--face3)"/>
+<polygon points="320,70 500,165 320,260 140,165" fill="url(#gt)" opacity=".55"/>
+<polygon points="140,165 320,260 320,390 140,295" fill="var(--face)"/>
+<polygon points="140,165 320,260 320,390 140,295" fill="url(#gl)" opacity=".5"/>
+<polygon points="320,260 500,165 500,295 320,390" fill="var(--face2)"/>
+<polygon points="320,260 500,165 500,295 320,390" fill="url(#gr)" opacity=".5"/>
+<path d="M140 165L320 260L500 165M320 260V390" stroke="#fff8" stroke-width="2" fill="none"/>
+<path d="M140 165L320 70L500 165" stroke="#fff5" stroke-width="2" fill="none"/>
+<g stroke="#000a" stroke-width="2">
+<rect x="311" y="156" width="18" height="18" fill="var(--cy)"/>
+<rect x="401" y="268" width="18" height="18" fill="var(--cy)"/>
+<rect x="221" y="268" width="18" height="18" fill="var(--cy)"/>
+<rect x="401" y="203" width="16" height="16" fill="var(--gr)"/>
+<rect x="223" y="203" width="16" height="16" fill="var(--gr)"/>
+<rect x="491" y="156" width="18" height="18" fill="var(--pk)"/>
+<rect x="131" y="156" width="18" height="18" fill="var(--pk)"/>
+<circle cx="410" cy="117" r="10" fill="#fff"/>
+<circle cx="230" cy="117" r="10" fill="#fff"/>
+</g>
+<g stroke="var(--mute)" stroke-width="1.5"><path d="M320 156V36"/><path d="M509 165H560"/><path d="M410 107V40"/><path d="M417 211L560 222"/><path d="M419 286L560 330"/></g>
+<text x="320" y="28" text-anchor="middle">Move face (top)</text>
+<text x="410" y="32" text-anchor="middle">Bend</text>
+<text x="566" y="170">Round</text>
+<text x="566" y="227">Move edge</text>
+<text x="566" y="335">Move face</text>
+</svg>
+</div>
+<ul class="legend">
+<li><i style="background:var(--cy)"></i><div><b>Cyan square · face</b><span>Drag to push or pull just that face. A click without dragging moves the gizmo to that face.</span></div></li>
+<li><i style="background:var(--gr)"></i><div><b>Green square · edge</b><span>Moves an edge sideways. Drag a top edge down to make a slope.</span></div></li>
+<li><i style="background:var(--pk)"></i><div><b>Pink square · round corner</b><span>Rounds all four corners together. <kbd>Shift</kbd>+drag rounds one. Box only.</span></div></li>
+<li><i class="r"></i><div><b>White circle · bend</b><span>Bends the block along the axis of the dot you drag. Once bent, only that axis's two dots remain.</span></div></li>
+<li><i style="background:#f5d33a"></i><div><b>Yellow · what you'll grab</b><span>The hovered dot, and the point a snap will land on, turn yellow.</span></div></li>
+</ul>
+</div>
+</div>
+</header>
+
+<nav class="nav" aria-label="Contents"><div class="scroll">
+<a href="#start">Getting started</a><a href="#toolbar">Toolbar</a><a href="#place">Place &amp; select</a><a href="#keys">Shortcuts</a><a href="#panel">Side panel</a><a href="#stairs">Stairs</a><a href="#spline">Splines</a><a href="#poly">Polygons &amp; holes</a><a href="#model">Modeling</a><a href="#metrics">Character metrics</a><a href="#outliner">Outliner</a><a href="#bake">Bake</a><a href="#world">Chunks &amp; saving</a><a href="#limits">Limits</a><a href="#settings">Settings</a><a href="#help">Troubleshooting</a>
+</div></nav>
+
+<section class="band" id="start"><div class="wrap">
+<h2>Getting started</h2>
+<div class="cols">
+<div>
+<h3>Install</h3>
+<p>Install it to your engine from Fab, then enable <span class="ui">GreyboxKit</span> in your project's <span class="ui">Edit › Plugins</span> and restart the editor. If you have the source, put it in your project's <code>Plugins/GreyboxKit</code> folder and build the project. The GeometryProcessing plugin is enabled with it.</p>
+<h3>Turning it on and off</h3>
+<p>Press <span class="ui">Greybox</span> on the Level Editor toolbar. A toolbar appears at the top of the viewport, a side panel on the right and a hint bar at the bottom. The button's icon turns red while it's on. If it was on when you closed the editor, it turns itself back on next time.</p>
+</div>
+<div>
+<h3>Clicking a block with Greybox off (quick pick)</h3>
+<p>Even with Greybox off, clicking a block in the viewport selects just that block with the gizmo. No toolbar, panel or handle dots appear, and it ends when you select another actor or clear the selection. Press <span class="ui">Greybox</span> during a quick pick to switch to the full mode and keep the selection.</p>
+<p class="small">No quick pick happens on locked blocks, during Play (PIE), or when you pick a chunk actor in Unreal's Outliner.</p>
+<div class="note">The overlay hides during Play and the tool restarts when Play ends. Saving (<kbd>Ctrl</kbd>+<kbd>S</kbd>, autosave) keeps your selection and any shape you're drawing.</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="toolbar"><div class="wrap">
+<h2>Viewport toolbar</h2>
+<p>Centred at the top of the viewport, left to right. A dropdown closes when you press its button again or pick an entry.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Button</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td class="ui">Block ▾</td><td>Box, ramp, cylinder; common sizes (Floor 10m, Wall 4m, Pillar, Platform); arches; subtract blocks (door, window, large door, subtract box); polygons; Draw Box / Draw Subtract Box</td></tr>
+<tr><td class="ui">Stairs ▾</td><td>Straight, L-shaped, U-shaped, curved and spiral stairs; your saved My Stairs</td></tr>
+<tr><td class="ui">Spline ▾</td><td>Points, Straight, Freehand</td></tr>
+<tr><td class="ui">Snap</td><td>Snap to other blocks' points, edges and faces (<kbd>N</kbd>)</td></tr>
+<tr><td class="ui">Modeling</td><td>Edit points, edges and faces of any shape (<kbd>U</kbd>)</td></tr>
+<tr><td class="ui">List</td><td>Opens the Greybox Outliner tab</td></tr>
+<tr><td class="ui">Metrics</td><td>Shows character metrics (<kbd>I</kbd>)</td></tr>
+<tr><td>Panel icon</td><td>Shows or hides the side panel (remembered per user)</td></tr>
+<tr><td>Settings icon</td><td>Opens Project Settings › Plugins › GreyboxKit</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="place"><div class="wrap">
+<h2>Place, select, move</h2>
+<div class="grid3">
+<div class="card"><h3>Placing shapes</h3><ul class="plain">
+<li>Pick a shape from <span class="ui">Block ▾</span> and it follows the mouse.</li>
+<li>It sticks to the surface below: on top of a floor, under a ceiling, flush against a wall. Subtract blocks sit across the wall so they cut in right away.</li>
+<li>Position snaps to the editor grid. Click to place; <kbd>Shift</kbd>+click to keep placing.</li>
+</ul></div>
+<div class="card"><h3>Draw Box <kbd>B</kbd></h3><ul class="plain">
+<li>Drag on the ground to set the base (<kbd>Shift</kbd>: square).</li>
+<li>Let go, move the mouse up for the height, and click.</li>
+<li>Click, click, click works too. <kbd>Shift</kbd>+click at the end starts the next box.</li>
+</ul></div>
+<div class="card"><h3>Selecting and moving</h3><ul class="plain">
+<li>Click: select. <kbd>Shift</kbd>/<kbd>Ctrl</kbd>+click: add, or remove an already selected block.</li>
+<li>Drag a block to move it horizontally; <kbd>Ctrl</kbd>+drag moves it up and down.</li>
+<li>Grab a highlighted yellow corner or edge to move the block by that point and land it exactly on another block.</li>
+<li><kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd>: move, rotate, scale gizmo. <kbd>Alt</kbd>+gizmo drag: duplicate.</li>
+</ul></div>
+</div>
+<h3>Snapping</h3>
+<p>With Snap on, nearby points show as cyan dots, the point you'll snap to is yellow and the point you're holding is green. Points win over edges, edges over faces. Grab a face and it slides flush onto an opposite face. Pink alignment guides appear when sides or centre lines match nearby blocks. Vertices of regular level meshes are snap targets too. The right end of the hint bar shows the current grid (cm) and rotation step.</p>
+</div></section>
+
+<section class="band" id="keys"><div class="wrap">
+<h2>Shortcuts</h2>
+<p>These work in the viewport while Greybox is on. They're ignored while the right mouse button flies the camera and during a drag. The four in cyan can be changed in <span class="ui">Project Settings › GreyboxKit › Shortcuts</span>.</p>
+<div class="cols">
+<div class="scroll"><table>
+<thead><tr><th>Key</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td><kbd>N</kbd></td><td style="color:var(--cy)">Toggle Snap</td></tr>
+<tr><td><kbd>U</kbd></td><td style="color:var(--cy)">Toggle Modeling</td></tr>
+<tr><td><kbd>I</kbd></td><td style="color:var(--cy)">Show character metrics</td></tr>
+<tr><td><kbd>B</kbd></td><td style="color:var(--cy)">Start or cancel Draw Box</td></tr>
+<tr><td><kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd></td><td>Move / rotate / scale gizmo</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>`</kbd></td><td>Switch coordinate space (world / local)</td></tr>
+<tr><td><kbd>F</kbd></td><td>Frame the selected blocks (or picked points, edges, faces)</td></tr>
+</tbody></table></div>
+<div class="scroll"><table>
+<thead><tr><th>Key</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td><kbd>End</kbd></td><td>Drop the selected blocks onto what's below</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Duplicate in place</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Delete the picked point if there is one, otherwise the blocks</td></tr>
+<tr><td><kbd>Backspace</kbd></td><td>While drawing: remove the last point. Otherwise same as Delete</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Finish a polygon or spline; confirm a modeling tool</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Cancel what's running, one step back at a time (finally deselects)</td></tr>
+<tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>Modeling: pick points / edges / faces / all</td></tr>
+</tbody></table></div>
+</div>
+<p class="small">Press <kbd>Esc</kbd> during a drag and everything goes back with no undo entry left behind. Cancelling an <kbd>Alt</kbd>+gizmo duplicate removes the copies and reselects the originals.</p>
+</div></section>
+
+<section class="band" id="panel"><div class="wrap">
+<h2>Side panel</h2>
+<p>Sections change with what's selected; click a section title to fold it. Press and drag a number left or right to change it (<kbd>Shift</kbd> ×10, <kbd>Ctrl</kbd> ×0.1); one drag is one undo step. With several blocks selected, changes apply to all of them.</p>
+<div class="grid3">
+<div class="card"><h3>Size · Type · Shape</h3><ul class="plain">
+<li><span class="ui">Size cm</span>: width, depth, height</li>
+<li><span class="ui">Type</span>: Add (normal) / Subtract (hole)</li>
+<li><span class="ui">Round Corner</span>, <span class="ui">Smoothness</span> 1–3</li>
+<li><span class="ui">Bend</span> (°): as far as the thickness allows</li>
+<li><span class="ui">Convert to Polygon</span>: turns a box into editable floor points</li>
+</ul></div>
+<div class="card"><h3>Pivot · Arch</h3><ul class="plain">
+<li><span class="ui">Pivot</span>: a 3×3 grid seen from above plus a height (Top / Middle / Bottom). The block stays put; only the gizmo moves.</li>
+<li><span class="ui">Arch</span>: Round / Low / Pointed, pillar width, top thickness</li>
+</ul></div>
+<div class="card"><h3>Color</h3><ul class="plain">
+<li><span class="ui">Sides</span> / <span class="ui">Walkable Top</span> tabs, each with a face colour and a grid line colour</li>
+<li>HEX input, the engine colour picker (eyedropper)</li>
+<li>Presets, colours used in this level (up to 18), recent colours (up to 9)</li>
+<li>✕ resets to the default / auto colour</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="stairs"><div class="wrap">
+<h2>Stairs</h2>
+<div class="cols">
+<div>
+<p>Every step of a stair has the same height. New stairs start 300 cm high and 150 cm wide; the default 16 cm step height and 28 cm depth can be changed in the settings.</p>
+<ul class="plain">
+<li><b>Forms</b>: Straight, L-Shape, U-Shape, Curved, Spiral, Custom. Turn Left / Right flips the direction.</li>
+<li><b>Dots</b>: green (height, the step count follows), orange and cyan (the box sides: pull them like a block's and the step count, rise, tread and width refit together into natural stairs), purple (spiral radius). For stairs that narrow as they climb, use <span class="ui">End Width</span> in the panel.</li>
+<li><b>Edit Path</b>: shows the line the stairs follow. Drag white points to bend it; click a small + to add a point. A middle point's radius of 0 makes a landing; above 0 curves the turn.</li>
+<li><b>Step size</b>: Standard 16/28, Gentle 15/31, Steep 20/21. Turns orange when 2×height+depth is more than 4 cm from 61 cm.</li>
+</ul>
+</div>
+<div>
+<ul class="plain">
+<li><b>Underside</b>: Solid (filled to the ground) / Floating (treads with thickness only).</li>
+<li><b>Railing</b>: Balusters, Panel, Pipe, Wall Rail, Stone, Solid Wall. Both, left or right; height 30–200 cm.</li>
+<li><b>Side walls</b>: stairwell walls from the ground, with height above the steps and thickness.</li>
+<li><b>My Stairs</b>: saves form, sizes, railing, walls, colours and path, to place again from <span class="ui">Stairs ▾</span>. Saved in the project settings, so the whole team gets them.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="spline"><div class="wrap">
+<h2>Splines</h2>
+<div class="cols">
+<div><ul class="plain">
+<li><b>Points</b>: joins clicked points with a smooth curve.</li>
+<li><b>Straight</b>: lines turning at 0 / 45 / 90°. <kbd>Shift</kbd>: free angle; <kbd>Ctrl</kbd>: up and down.</li>
+<li><b>Freehand</b>: hold and drag. One point every 100 cm by default.</li>
+<li>Finish with <kbd>Enter</kbd> or by clicking the last point; <kbd>Backspace</kbd> removes the last point.</li>
+</ul></div>
+<div><ul class="plain">
+<li><b>Looks</b>: Pipe (size), Fence (height, post spacing, post size, 0–6 rails), Mesh (a static mesh bent and repeated along the line).</li>
+<li><b>Line</b>: Curved / Linear; Lift raises it.</li>
+<li>Drag a white point to move it (<kbd>Ctrl</kbd>: up/down). Click a cyan dot to add a point. Pick a point and press <kbd>Delete</kbd> to remove it.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="poly"><div class="wrap">
+<h2>Polygons, holes, bending</h2>
+<div class="grid3">
+<div class="card"><h3>Polygons</h3><p>Pick <span class="ui">Polygon Floor</span> (20 cm thick) or <span class="ui">Polygon Platform</span> (1 m high) and click points. Click the first point or press <kbd>Enter</kbd> to finish. White dots are corners (<kbd>Ctrl</kbd>: height), green dots are edges (<kbd>Ctrl</kbd>+click: add a point), cyan dots push side faces. A polygon whose edges cross can't be made.</p></div>
+<div class="card"><h3>Subtract holes</h3><p>A subtract block carves out the blocks it overlaps. It's red and see-through in the editor, and hidden with no collision in game. Holes update live while you drag; collision is rebuilt when you let go. Click inside a hole to select its subtract block again.</p></div>
+<div class="card"><h3>Bending and rounding</h3><p>Boxes and modeled blocks bend along X or Y, decided by which white circle you drag. A bend stops before the inner side folds over and snaps to the rotation grid. Round corners are box-only and go up to half the shorter side.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="model"><div class="wrap">
+<h2>Modeling</h2>
+<div class="cols">
+<div>
+<p>Turn on <kbd>U</kbd> or <span class="ui">Modeling</span> and click a block. Hovered elements are yellow, picked ones red.</p>
+<ul class="plain">
+<li>Click: pick. <kbd>Shift</kbd>+click: toggle in or out. Drag on empty space: box select.</li>
+<li>Double-click: an edge picks its loop; a face picks the whole connected flat area.</li>
+<li>Drag: move. <kbd>Ctrl</kbd>+drag a face: extrude. <kbd>Ctrl</kbd>+click an edge: add a point there.</li>
+<li>Move picked elements with the <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> gizmo, or type coordinates in the panel's Position fields.</li>
+</ul>
+</div>
+<div>
+<ul class="plain">
+<li><b>Extrude / Inset / Outset / Bevel</b>: click a face (an edge for Bevel), move the mouse to set the amount, click. Pick faces first and press the button for an instant preview with the default value; change the number and press <kbd>Enter</kbd>.</li>
+<li><b>Add Loop / Add Point</b>: click a face or edge to add (<kbd>Shift</kbd>: centre). Stays on until <kbd>Esc</kbd>.</li>
+<li><b>Delete Edge / Delete Point</b>: removes edges on flat faces, added loops, or points, and fills the gap.</li>
+<li>Leaving Modeling turns a block that is still a plain box back into a normal Box, so rounding and bending work again.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="metrics"><div class="wrap">
+<h2>Character metrics</h2>
+<div class="cols">
+<div><p>Turn on <kbd>I</kbd> or <span class="ui">Metrics</span> to draw a capsule body at the mouse, with rings at step, jump and crouch height and a floor ring for jump distance.</p>
+<p>Each selected block (up to 32) shows its height above what's below it, and whether it's <i>Step over</i>, <i>Jump up</i> or <i>Too high to climb</i>, plus whether it gives cover when crouching or standing. Ramps show their slope and whether it's walkable.</p></div>
+<div class="scroll"><table>
+<thead><tr><th>Value (Project Settings › Character)</th><th style="text-align:right">Default</th></tr></thead>
+<tbody>
+<tr><td>Height</td><td class="n">180 cm</td></tr><tr><td>Body radius</td><td class="n">34 cm</td></tr><tr><td>Crouch height</td><td class="n">120 cm</td></tr><tr><td>Max step height</td><td class="n">45 cm</td></tr><tr><td>Jump height</td><td class="n">120 cm</td></tr><tr><td>Jump distance</td><td class="n">350 cm</td></tr><tr><td>Walkable slope</td><td class="n">44.77°</td></tr>
+</tbody></table></div>
+</div>
+</div></section>
+
+<section class="band" id="outliner"><div class="wrap">
+<h2>Greybox Outliner</h2>
+<p>Open it from the toolbar's <span class="ui">List</span> or the <span class="ui">Window</span> menu. It lists the level's blocks grouped by kind (Box, Ramp, Stairs, Pipe…) and keeps its selection in sync with the viewport both ways.</p>
+<ul class="plain">
+<li><b>Eye</b>: hides a block in the editor (always visible in game). <b>Lock</b>: stops viewport clicks from selecting it (locked blocks still work as snap and placement surfaces). On a group row, either applies to the whole group.</li>
+<li>Rename inline or with <kbd>F2</kbd>. Double-click: frame it. <kbd>Delete</kbd>: delete. Use the search box to find blocks by name.</li>
+</ul>
+</div></section>
+
+<section class="band" id="bake"><div class="wrap">
+<h2>Bake to static mesh</h2>
+<div class="cols">
+<div><p>The panel's <span class="ui">Bake</span> section turns blocks into static mesh assets and actors exactly as shown (holes, rounding and bends included), with their colours and collision. One undo reverts it.</p>
+<ul class="plain">
+<li><span class="ui">Merge into One</span>: the selection becomes one mesh (one per colour if colours differ), pivot at the bottom centre.</li>
+<li><span class="ui">Per Block</span>: one mesh per block, each keeping its pivot and rotation.</li>
+<li><span class="ui">Delete original blocks</span>: on by default.</li>
+</ul></div>
+<div><div class="scroll"><table>
+<thead><tr><th>Creates</th><th>Location and name</th></tr></thead>
+<tbody>
+<tr><td>Meshes</td><td><code>/Game/GreyboxBaked/LevelName/SM_GBK_Level_Kind</code></td></tr>
+<tr><td>Materials</td><td><code>/Game/GreyboxBaked/Materials/MI_GBK_Color_…</code> (shared per colour set)</td></tr>
+<tr><td>Actors</td><td>Outliner folder <code>GreyboxBaked</code></td></tr>
+</tbody></table></div>
+<p class="small">Subtract blocks and Mesh-look splines aren't baked. Change the folder with the Bake Output Folder setting.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="world"><div class="wrap">
+<h2>Chunks and saving</h2>
+<p>Blocks are stored in chunk actors created automatically per horizontal grid cell (<code>Greybox_X_Y</code>, Outliner folder <code>Greybox</code>). Cells are 6400 cm by default. Splitting into cells means fewer people editing the same file at once, and large worlds can load them in parts. A block moved into another cell is handed to that cell's chunk when you let go.</p>
+<p>Plain shapes draw as instances, so they're light. Generated shapes such as stairs, splines and blocks with holes are rebuilt when the level opens, which keeps saved files small. Chunks use BlockAll collision, are static and affect navigation.</p>
+</div></section>
+
+<section class="band" id="limits"><div class="wrap">
+<h2>Limits</h2>
+<div class="scroll"><table>
+<thead><tr><th>Item</th><th style="text-align:right">Limit</th><th>Item</th><th style="text-align:right">Limit</th></tr></thead>
+<tbody>
+<tr><td>Polygon points</td><td class="n">64</td><td>Spline points</td><td class="n">512</td></tr>
+<tr><td>Modeled block vertices</td><td class="n">512</td><td>Steps per stair</td><td class="n">2–1000</td></tr>
+<tr><td>Step height</td><td class="n">5–60 cm</td><td>Step depth</td><td class="n">10–120 cm</td></tr>
+<tr><td>Stair width</td><td class="n">40 cm min</td><td>Railing height</td><td class="n">30–200 cm</td></tr>
+<tr><td>Bevel segments</td><td class="n">0–8</td><td>Freehand spacing</td><td class="n">10–2000 cm</td></tr>
+<tr><td>Spline mesh copies</td><td class="n">200</td><td>Chunk cell size</td><td class="n">1000–100000 cm</td></tr>
+<tr><td>Edge dots shown</td><td class="n">≤ 48 edges</td><td>Alignment guides</td><td class="n">≤ 64 selected</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="settings"><div class="wrap">
+<h2>Settings</h2>
+<p><span class="ui">Project Settings › Plugins › GreyboxKit</span>. Only changed values are saved, to the project's <code>DefaultGreyboxKit.ini</code>, so the team shares them.</p>
+<div class="grid3">
+<div class="card"><h3>Look · Panel</h3><ul class="plain"><li>Block Grid Style: six grid looks</li><li>Match Block Grid to Editor Grid</li><li>Number Drag Sensitivity</li></ul></div>
+<div class="card"><h3>Defaults · Colors</h3><ul class="plain"><li>New Block Pivot, New Block Colors</li><li>Favorite Colors, Favorite Grid Line Colors</li></ul></div>
+<div class="card"><h3>Modeling · Stairs · Spline</h3><ul class="plain"><li>Extrude / Inset / Outset / Bevel defaults</li><li>New stairs step height and depth, My Stairs list</li><li>Draw Point Spacing</li></ul></div>
+<div class="card"><h3>Shortcuts · Character</h3><ul class="plain"><li>Toggle Snap / Modeling, Show Character Metrics, Drag to Draw Box</li><li>Character height, radius and jump values</li></ul></div>
+<div class="card"><h3>Structure · Bake · Assets</h3><ul class="plain"><li>Chunk Cell Size</li><li>Bake Output Folder</li><li>Swap the default meshes and materials</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="help"><div class="wrap">
+<h2>Troubleshooting</h2>
+<div class="cols">
+<div><ul class="plain">
+<li><b>A block can't be clicked</b>: check whether it's locked in the Greybox Outliner.</li>
+<li><b>A block is invisible</b>: its eye may be off in the Outliner. It's always visible in game.</li>
+<li><b>A shortcut does nothing</b>: shortcuts are ignored while flying the camera or dragging. If one clashes with another key, change it in the settings.</li>
+</ul></div>
+<div><ul class="plain">
+<li><b>Only two bend dots show</b>: the block is already bent on one axis. Set Bend to 0 to use the other axis.</li>
+<li><b>A polygon won't build</b>: its edges cross. Remove points with <kbd>Backspace</kbd> and place them again.</li>
+<li><b>Support</b>: use the support link on the Fab product page.</li>
+</ul></div>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">GreyboxKit 1.0.0 · Unreal Engine 5.8 · Win64</div></footer>
+</body>
+</html>

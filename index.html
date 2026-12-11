@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta name="description" content="GreyboxKit - UE 5.8 level-design blockout plugin by Duck2">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GreyboxKit 사용 설명서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e4e4e1,#1b1c1e);--card:light-dark(#f4f4f2,#242528);--ink:light-dark(#1d1e20,#e9e9e6);--mute:light-dark(#55575b,#a4a6aa);--rule:light-dark(#c4c4c0,#3a3c40);--or:#f26b1d;--cy:#1fb8d8;--gr:#5cc45c;--pk:#ff5fa8;--face:light-dark(#b9b9b5,#55575b);--face2:light-dark(#a3a39f,#46484c);--face3:light-dark(#cfcfcb,#66686c);--grid:light-dark(#8e8e8a,#77797d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h1 b{color:var(--or)}
+h2{font-size:28px;line-height:1.15;letter-spacing:-.01em;margin:0 0 14px}
+h3{font-size:18px;margin:24px 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;font-size:15px}
+.facts span{white-space:nowrap}
+.facts b{color:var(--or)}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-block:1px solid var(--rule)}
+.nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);max-width:1340px;margin:0 auto}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:15px}
+.nav a:hover,.nav a:focus-visible{background:var(--card);outline:2px solid var(--or);outline-offset:-2px}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center;margin-top:28px}
+.pic{background:var(--card);border-radius:14px;padding:10px}
+.pic svg{display:block;width:100%;height:auto}
+.pic text{font:600 15px "IBM Plex Sans KR",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:5px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.legend li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start}
+.legend i{width:18px;height:18px;margin-top:4px;border:2px solid #0006;display:block}
+.legend .r{border-radius:50%;background:#fff}
+.legend b{display:block}
+.legend span{color:var(--mute);font-size:15px}
+section{border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 44px}
+.card{background:var(--card);border-radius:12px;padding:18px 20px}
+.card h3{margin-top:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin:3px 0}
+kbd{font:600 13px/1 Consolas,"IBM Plex Sans KR",monospace;background:var(--card);border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;padding:3px 6px;white-space:nowrap}
+.ui{font-weight:600;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{border-left:4px solid var(--or);background:var(--card);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;max-width:80ch}
+.small{font-size:14px;color:var(--mute)}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:20px">
+<div class="wrap">
+<h1><b>GreyboxKit</b> 사용 설명서</h1><p style="margin:0 0 8px"><a href="en/">English</a></p>
+<p class="lead">뷰포트에서 바로 레벨을 블록아웃하는 Unreal Engine 5 에디터 플러그인입니다. 블록을 놓고, 점을 끌어 크기·모서리·휘기를 바꾸고, 계단·스플라인·구멍까지 한 화면에서 만듭니다.</p>
+<div class="facts"><span>엔진 <b>UE 5.8</b></span><span>플랫폼 <b>Win64</b></span><span>버전 <b>1.0.0</b></span><span>켜기 <b>레벨 에디터 툴바 › Greybox</b></span></div>
+
+<div class="hero">
+<div class="pic" aria-label="선택한 블록과 핸들 점">
+<svg viewBox="0 0 640 430" role="img">
+<defs>
+<pattern id="gt" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="matrix(1,.53,-1,.53,0,0)"><path d="M0 0H34M0 0V34" stroke="var(--grid)" stroke-width="1.2" fill="none"/></pattern>
+<pattern id="gl" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="matrix(1,.53,0,1,0,0)"><path d="M0 0H34M0 0V34" stroke="var(--grid)" stroke-width="1.2" fill="none"/></pattern>
+<pattern id="gr" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="matrix(1,-.53,0,1,0,0)"><path d="M0 0H34M0 0V34" stroke="var(--grid)" stroke-width="1.2" fill="none"/></pattern>
+</defs>
+<ellipse cx="320" cy="392" rx="230" ry="26" fill="#0002"/>
+<polygon points="320,70 500,165 320,260 140,165" fill="var(--face3)"/>
+<polygon points="320,70 500,165 320,260 140,165" fill="url(#gt)" opacity=".55"/>
+<polygon points="140,165 320,260 320,390 140,295" fill="var(--face)"/>
+<polygon points="140,165 320,260 320,390 140,295" fill="url(#gl)" opacity=".5"/>
+<polygon points="320,260 500,165 500,295 320,390" fill="var(--face2)"/>
+<polygon points="320,260 500,165 500,295 320,390" fill="url(#gr)" opacity=".5"/>
+<path d="M140 165L320 260L500 165M320 260V390" stroke="#fff8" stroke-width="2" fill="none"/>
+<path d="M140 165L320 70L500 165" stroke="#fff5" stroke-width="2" fill="none"/>
+<g stroke="#000a" stroke-width="2">
+<rect x="311" y="156" width="18" height="18" fill="var(--cy)"/>
+<rect x="401" y="268" width="18" height="18" fill="var(--cy)"/>
+<rect x="221" y="268" width="18" height="18" fill="var(--cy)"/>
+<rect x="401" y="203" width="16" height="16" fill="var(--gr)"/>
+<rect x="223" y="203" width="16" height="16" fill="var(--gr)"/>
+<rect x="491" y="156" width="18" height="18" fill="var(--pk)"/>
+<rect x="131" y="156" width="18" height="18" fill="var(--pk)"/>
+<circle cx="410" cy="117" r="10" fill="#fff"/>
+<circle cx="230" cy="117" r="10" fill="#fff"/>
+</g>
+<g stroke="var(--mute)" stroke-width="1.5"><path d="M320 156V36"/><path d="M509 165H560"/><path d="M410 107V40"/><path d="M417 211L560 222"/><path d="M419 286L560 330"/></g>
+<text x="320" y="28" text-anchor="middle">면 이동 (윗면)</text>
+<text x="410" y="32" text-anchor="middle">휘기</text>
+<text x="566" y="170">둥근 모서리</text>
+<text x="566" y="227">모서리 이동</text>
+<text x="566" y="335">면 이동</text>
+</svg>
+</div>
+<ul class="legend">
+<li><i style="background:var(--cy)"></i><div><b>하늘색 네모 · 면</b><span>끌면 그 면만 밀고 당겨 크기가 바뀝니다. 클릭만 하면 기즈모가 그 면으로 옮겨갑니다.</span></div></li>
+<li><i style="background:var(--gr)"></i><div><b>연두색 네모 · 모서리</b><span>모서리를 옆으로 옮깁니다. 윗모서리를 내리면 경사면이 됩니다.</span></div></li>
+<li><i style="background:var(--pk)"></i><div><b>분홍 네모 · 둥근 모서리</b><span>네 귀퉁이를 함께 둥글게 합니다. <kbd>Shift</kbd>+끌기는 한 귀퉁이만. 박스 전용.</span></div></li>
+<li><i class="r"></i><div><b>흰 동그라미 · 휘기</b><span>끄는 점의 방향 축으로 블록을 휩니다. 휜 뒤에는 그 축의 점 둘만 남습니다.</span></div></li>
+<li><i style="background:#f5d33a"></i><div><b>노란색 · 지금 잡을 점</b><span>마우스가 올라간 점, 그리고 스냅이 붙을 점은 노랗게 바뀝니다.</span></div></li>
+</ul>
+</div>
+</div>
+</header>
+
+<nav class="nav" aria-label="목차"><div class="scroll">
+<a href="#start">시작하기</a><a href="#toolbar">툴바</a><a href="#place">놓기·선택</a><a href="#keys">단축키</a><a href="#panel">사이드 패널</a><a href="#stairs">계단</a><a href="#spline">스플라인</a><a href="#poly">폴리곤·구멍</a><a href="#model">모델링</a><a href="#metrics">캐릭터 메트릭</a><a href="#outliner">아웃라이너</a><a href="#bake">베이크</a><a href="#world">청크·저장</a><a href="#limits">제한값</a><a href="#settings">설정</a><a href="#help">문제 해결</a>
+</div></nav>
+
+<section class="band" id="start"><div class="wrap">
+<h2>시작하기</h2>
+<div class="cols">
+<div>
+<h3>설치</h3>
+<p>Fab에서 엔진에 설치한 뒤 프로젝트의 <span class="ui">Edit › Plugins</span>에서 <span class="ui">GreyboxKit</span>을 켜고 에디터를 다시 시작합니다. 소스로 받았다면 프로젝트의 <code>Plugins/GreyboxKit</code> 폴더에 넣고 프로젝트를 빌드합니다. GeometryProcessing 플러그인이 함께 켜집니다.</p>
+<h3>켜고 끄기</h3>
+<p>레벨 에디터 툴바의 <span class="ui">Greybox</span> 버튼을 누르면 뷰포트 위쪽에 툴바, 오른쪽에 사이드 패널, 아래쪽에 힌트 줄이 나타납니다. 켜져 있는 동안 버튼 아이콘이 빨갛게 바뀝니다. 에디터를 닫을 때 켜져 있었다면 다음에 열 때 자동으로 다시 켜집니다.</p>
+</div>
+<div>
+<h3>꺼진 상태에서 블록 클릭 (퀵 선택)</h3>
+<p>Greybox가 꺼져 있어도 뷰포트에서 블록을 클릭하면 그 블록 하나만 기즈모로 선택됩니다. 툴바·패널·핸들 점은 나오지 않고, 다른 액터를 선택하거나 선택을 비우면 끝납니다. 이 상태에서 <span class="ui">Greybox</span> 버튼을 누르면 선택을 유지한 채 전체 모드로 바뀝니다.</p>
+<p class="small">잠긴 블록, 플레이(PIE) 중, 언리얼 아웃라이너에서 청크 액터를 고른 경우에는 퀵 선택이 일어나지 않습니다.</p>
+<div class="note">플레이 중에는 오버레이가 숨겨지고, 플레이가 끝나면 도구가 다시 시작됩니다. 저장(<kbd>Ctrl</kbd>+<kbd>S</kbd>, 자동 저장)해도 선택과 그리던 도형이 유지됩니다.</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="toolbar"><div class="wrap">
+<h2>뷰포트 툴바</h2>
+<p>뷰포트 위쪽 가운데에 왼쪽부터 이 순서로 있습니다. 드롭다운은 같은 버튼을 다시 누르거나 항목을 고르면 닫힙니다.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>버튼</th><th>하는 일</th></tr></thead>
+<tbody>
+<tr><td class="ui">Block ▾</td><td>박스·램프·실린더, 자주 쓰는 크기(바닥 10m, 벽 4m, 기둥, 플랫폼), 아치, 구멍 블록(문·창문·큰 문·빼기 박스), 폴리곤, 드래그로 그리기(Draw Box / Draw Subtract Box)</td></tr>
+<tr><td class="ui">Stairs ▾</td><td>직선·L자·U자·곡선·나선 계단, 저장한 My Stairs</td></tr>
+<tr><td class="ui">Spline ▾</td><td>점 찍기(Points)·직선(Straight)·손으로 그리기(Freehand)</td></tr>
+<tr><td class="ui">Snap</td><td>다른 블록의 점·모서리·면에 붙기 켜고 끄기 (<kbd>N</kbd>)</td></tr>
+<tr><td class="ui">Modeling</td><td>어떤 도형이든 점·모서리·면을 직접 편집 (<kbd>U</kbd>)</td></tr>
+<tr><td class="ui">List</td><td>Greybox Outliner 탭 열기</td></tr>
+<tr><td class="ui">Metrics</td><td>캐릭터 메트릭 보기 (<kbd>I</kbd>)</td></tr>
+<tr><td>패널 아이콘</td><td>사이드 패널 보이기·숨기기 (사용자별로 기억)</td></tr>
+<tr><td>설정 아이콘</td><td>Project Settings › Plugins › GreyboxKit 열기</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="place"><div class="wrap">
+<h2>놓기, 선택, 이동</h2>
+<div class="grid3">
+<div class="card"><h3>도형 놓기</h3><ul class="plain">
+<li><span class="ui">Block ▾</span>에서 도형을 고르면 마우스를 따라다닙니다.</li>
+<li>아래 면에 붙습니다: 바닥이면 위에, 천장이면 아래에, 벽이면 벽에 붙어 섭니다. 구멍 블록은 벽을 가로질러 놓여 바로 뚫립니다.</li>
+<li>위치는 에디터 그리드에 맞춰집니다. 클릭으로 놓고, <kbd>Shift</kbd>+클릭으로 계속 놓습니다.</li>
+</ul></div>
+<div class="card"><h3>드래그로 그리기 <kbd>B</kbd></h3><ul class="plain">
+<li>바닥에서 끌어 밑면 크기를 정합니다 (<kbd>Shift</kbd>: 정사각형).</li>
+<li>놓은 뒤 마우스를 위로 올려 높이를 정하고 클릭합니다.</li>
+<li>클릭, 클릭, 클릭으로도 그릴 수 있고, 마지막에 <kbd>Shift</kbd>+클릭하면 다음 박스를 이어서 그립니다.</li>
+</ul></div>
+<div class="card"><h3>선택과 이동</h3><ul class="plain">
+<li>클릭: 선택. <kbd>Shift</kbd>/<kbd>Ctrl</kbd>+클릭: 추가, 이미 선택된 블록이면 빼기.</li>
+<li>블록을 끌면 수평으로 이동, <kbd>Ctrl</kbd>+끌기는 위아래 이동입니다.</li>
+<li>노랗게 표시된 꼭짓점·모서리를 잡으면 그 점을 기준으로 옮겨 다른 블록에 딱 붙습니다.</li>
+<li><kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd>: 이동·회전·크기 기즈모. <kbd>Alt</kbd>+기즈모 끌기: 복제.</li>
+</ul></div>
+</div>
+<h3>스냅</h3>
+<p>Snap이 켜져 있으면 주변 점이 하늘색 점으로 보이고, 붙을 점은 노란색, 잡고 있는 점은 초록색으로 표시됩니다. 우선순위는 점, 모서리, 면 순입니다. 면을 잡고 옮기면 맞은편 면에 평평하게 붙습니다. 주변 블록과 옆면·중심선이 맞으면 분홍 정렬선이 나타납니다. 다른 레벨 메시의 꼭짓점에도 붙습니다. 힌트 줄 오른쪽에 현재 그리드(cm)와 회전 각도가 표시됩니다.</p>
+</div></section>
+
+<section class="band" id="keys"><div class="wrap">
+<h2>단축키</h2>
+<p>Greybox가 켜진 뷰포트에서 동작합니다. 오른쪽 마우스로 카메라를 움직이는 동안과 끌기 중에는 무시됩니다. 파란 글씨 네 개는 <span class="ui">Project Settings › GreyboxKit › Shortcuts</span>에서 바꿀 수 있습니다.</p>
+<div class="cols">
+<div class="scroll"><table>
+<thead><tr><th>키</th><th>동작</th></tr></thead>
+<tbody>
+<tr><td><kbd>N</kbd></td><td style="color:var(--cy)">스냅 켜기/끄기</td></tr>
+<tr><td><kbd>U</kbd></td><td style="color:var(--cy)">모델링 켜기/끄기</td></tr>
+<tr><td><kbd>I</kbd></td><td style="color:var(--cy)">캐릭터 메트릭 보기</td></tr>
+<tr><td><kbd>B</kbd></td><td style="color:var(--cy)">드래그로 박스 그리기 시작/취소</td></tr>
+<tr><td><kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd></td><td>이동 / 회전 / 크기 기즈모</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>`</kbd></td><td>좌표계 전환 (월드 / 로컬)</td></tr>
+<tr><td><kbd>F</kbd></td><td>선택한 블록(또는 고른 점·모서리·면)에 카메라 맞추기</td></tr>
+</tbody></table></div>
+<div class="scroll"><table>
+<thead><tr><th>키</th><th>동작</th></tr></thead>
+<tbody>
+<tr><td><kbd>End</kbd></td><td>선택한 블록을 아래 바닥으로 내리기</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>제자리 복제</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>고른 점이 있으면 그 점만, 없으면 블록 삭제</td></tr>
+<tr><td><kbd>Backspace</kbd></td><td>그리는 중이면 마지막 점 취소, 아니면 Delete와 같음</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>폴리곤·스플라인 완성, 모델링 도구 확정</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>진행 중인 작업 취소, 한 단계씩 뒤로 (마지막엔 선택 해제)</td></tr>
+<tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>모델링: 점 / 모서리 / 면 / 전체만 고르기</td></tr>
+</tbody></table></div>
+</div>
+<p class="small">끌기 도중 <kbd>Esc</kbd>를 누르면 원래 자리로 돌아가고 실행 취소 기록도 남지 않습니다. <kbd>Alt</kbd>+기즈모 복제를 취소하면 복사본이 지워지고 원본이 다시 선택됩니다.</p>
+</div></section>
+
+<section class="band" id="panel"><div class="wrap">
+<h2>사이드 패널</h2>
+<p>선택한 블록에 따라 섹션이 바뀝니다. 섹션 제목을 누르면 접힙니다. 숫자 칸은 누른 채 좌우로 끌어 바꿀 수 있고 (<kbd>Shift</kbd> ×10, <kbd>Ctrl</kbd> ×0.1), 한 번 끄는 동작이 실행 취소 한 단계입니다. 여러 블록을 고르면 모두에 함께 적용됩니다.</p>
+<div class="grid3">
+<div class="card"><h3>Size · Type · Shape</h3><ul class="plain">
+<li><span class="ui">Size cm</span>: 너비·깊이·높이</li>
+<li><span class="ui">Type</span>: Add(일반) / Subtract(구멍)</li>
+<li><span class="ui">Round Corner</span>, <span class="ui">Smoothness</span> 1–3</li>
+<li><span class="ui">Bend</span>(°): 두께가 허락하는 만큼까지</li>
+<li><span class="ui">Convert to Polygon</span>: 박스를 바닥 점 편집용 폴리곤으로</li>
+</ul></div>
+<div class="card"><h3>Pivot · Arch</h3><ul class="plain">
+<li><span class="ui">Pivot</span>: 위에서 본 3×3 점과 높이(Top / Middle / Bottom). 블록은 그대로, 기즈모 위치만 바뀝니다.</li>
+<li><span class="ui">Arch</span>: Round / Low / Pointed, 기둥 너비, 윗부분 두께</li>
+</ul></div>
+<div class="card"><h3>Color</h3><ul class="plain">
+<li><span class="ui">Sides</span> / <span class="ui">Walkable Top</span> 탭, 각각 면 색과 그리드선 색</li>
+<li>HEX 입력, 엔진 색 선택기(스포이드)</li>
+<li>즐겨찾기, 이 레벨에서 쓴 색(최대 18), 최근 색(최대 9)</li>
+<li>✕로 기본값 / 자동으로 되돌리기</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="stairs"><div class="wrap">
+<h2>계단</h2>
+<div class="cols">
+<div>
+<p>모든 계단은 단 높이가 같게 만들어집니다. 새 계단은 높이 300cm, 너비 150cm로 시작하고, 기본 단 높이 16cm·디딤 28cm는 설정에서 바꿉니다.</p>
+<ul class="plain">
+<li><b>형태</b>: Straight, L-Shape, U-Shape, Curved, Spiral, Custom. Turn Left / Right로 방향 전환.</li>
+<li><b>점 끌기</b>: 초록(높이, 단 수가 따라감), 주황·하늘색(박스 옆면: 블록처럼 당기면 단 수·단 높이·깊이·너비가 함께 바뀌어 자연스러운 계단으로 다시 맞춰짐), 보라(나선 반지름). 위로 갈수록 좁아지는 계단은 패널의 <span class="ui">End Width</span>로 만듭니다.</li>
+<li><b>경로 편집</b>: <span class="ui">Edit Path</span>를 켜면 계단이 따라가는 선이 보입니다. 흰 점을 끌어 꺾고, 작은 + 점을 눌러 점을 더합니다. 중간 점의 반지름 0은 층참, 0보다 크면 곡선입니다.</li>
+<li><b>단 크기</b>: Standard 16/28, Gentle 15/31, Steep 20/21. 2×높이+디딤이 61cm에서 4cm 넘게 벗어나면 주황으로 경고합니다.</li>
+</ul>
+</div>
+<div>
+<ul class="plain">
+<li><b>아랫면</b>: Solid(바닥까지 채움) / Floating(디딤판 두께만).</li>
+<li><b>난간</b>: Balusters, Panel, Pipe, Wall Rail, Stone, Solid Wall. 양쪽·왼쪽·오른쪽, 높이 30–200cm.</li>
+<li><b>옆벽</b>: 계단실처럼 바닥부터 올라오는 벽, 계단 위 높이와 두께.</li>
+<li><b>My Stairs</b>: 형태·크기·난간·벽·색·경로를 저장해 <span class="ui">Stairs ▾</span> 메뉴에서 다시 놓습니다. 프로젝트 설정에 저장되어 팀이 같이 씁니다.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="spline"><div class="wrap">
+<h2>스플라인</h2>
+<div class="cols">
+<div><ul class="plain">
+<li><b>Points</b>: 찍은 점을 부드러운 곡선으로 잇습니다.</li>
+<li><b>Straight</b>: 0 / 45 / 90°로 꺾이는 직선. <kbd>Shift</kbd>는 자유 각도, <kbd>Ctrl</kbd>은 위아래로.</li>
+<li><b>Freehand</b>: 누른 채 끌어 그립니다. 기본 100cm마다 점 하나.</li>
+<li><kbd>Enter</kbd> 또는 마지막 점 클릭으로 완성, <kbd>Backspace</kbd>로 마지막 점 취소.</li>
+</ul></div>
+<div><ul class="plain">
+<li><b>모양</b>: Pipe(굵기), Fence(높이·기둥 간격·기둥 굵기·가로대 0–6줄), Mesh(스태틱 메시를 휘어 반복).</li>
+<li><b>선</b>: Curved / Linear, Lift로 띄우기.</li>
+<li>흰 점 끌기: 이동 (<kbd>Ctrl</kbd>: 위아래). 하늘색 점 클릭: 점 추가. 점을 고르고 <kbd>Delete</kbd>: 삭제.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="poly"><div class="wrap">
+<h2>폴리곤, 구멍, 휘기</h2>
+<div class="grid3">
+<div class="card"><h3>폴리곤</h3><p><span class="ui">Polygon Floor</span>(두께 20cm) 또는 <span class="ui">Polygon Platform</span>(높이 1m)을 고르고 점을 찍습니다. 첫 점을 누르거나 <kbd>Enter</kbd>로 완성합니다. 흰 점은 꼭짓점(<kbd>Ctrl</kbd>: 높이), 연두색은 모서리(<kbd>Ctrl</kbd>+클릭: 점 추가), 하늘색은 옆면 밀기입니다. 선이 서로 교차하면 만들어지지 않습니다.</p></div>
+<div class="card"><h3>구멍 (Subtract)</h3><p>구멍 블록은 겹친 블록을 파냅니다. 에디터에서는 반투명 빨강으로 보이고, 게임에서는 보이지 않고 충돌도 없습니다. 끄는 동안 구멍이 실시간으로 갱신되고, 놓으면 충돌이 다시 만들어집니다. 구멍을 다시 고르려면 구멍 부분을 클릭합니다.</p></div>
+<div class="card"><h3>휘기와 둥글리기</h3><p>박스와 모델링한 블록은 X축 또는 Y축으로 휠 수 있습니다. 어느 흰 동그라미를 끄느냐로 축이 정해집니다. 안쪽 면이 겹치기 전까지만 휘어지고, 회전 그리드에 맞춰집니다. 둥근 모서리는 박스 전용이며 짧은 변의 절반까지입니다.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="model"><div class="wrap">
+<h2>모델링</h2>
+<div class="cols">
+<div>
+<p><kbd>U</kbd> 또는 <span class="ui">Modeling</span>을 켜고 블록을 클릭합니다. 마우스가 올라간 요소는 노랑, 고른 요소는 빨강입니다.</p>
+<ul class="plain">
+<li>클릭: 고르기. <kbd>Shift</kbd>+클릭: 넣고 빼기. 빈 곳에서 끌기: 박스 선택.</li>
+<li>더블클릭: 모서리는 루프, 면은 이어진 평평한 영역 전체.</li>
+<li>끌기: 이동. 면을 <kbd>Ctrl</kbd>+끌기: 돌출. 모서리 <kbd>Ctrl</kbd>+클릭: 그 자리에 점 추가.</li>
+<li>고른 요소는 <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> 기즈모로 옮기고, 패널의 Position 칸에 좌표를 입력해도 됩니다.</li>
+</ul>
+</div>
+<div>
+<ul class="plain">
+<li><b>Extrude / Inset / Outset / Bevel</b>: 면(베벨은 모서리)을 클릭하고 마우스로 양을 정한 뒤 클릭. 미리 면을 골라두고 버튼을 누르면 기본값으로 바로 미리보기가 나오고, 숫자를 바꾼 뒤 <kbd>Enter</kbd>로 확정합니다.</li>
+<li><b>Add Loop / Add Point</b>: 면이나 모서리를 클릭해 추가 (<kbd>Shift</kbd>: 가운데). <kbd>Esc</kbd>까지 계속됩니다.</li>
+<li><b>Delete Edge / Delete Point</b>: 평평한 면 위 모서리, 추가한 루프, 점을 지우고 메웁니다.</li>
+<li>모델링을 끌 때 아직 단순한 박스 모양이면 다시 일반 박스로 돌아가 둥글리기·휘기가 됩니다.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="metrics"><div class="wrap">
+<h2>캐릭터 메트릭</h2>
+<div class="cols">
+<div><p><kbd>I</kbd> 또는 <span class="ui">Metrics</span>를 켜면 마우스 위치에 캡슐 몸과 걸어 오르기·점프·웅크리기 높이 고리, 점프 거리 바닥 고리가 그려집니다.</p>
+<p>선택한 블록마다(최대 32개) 아래 바닥 기준 높이와 함께 <i>Step over</i>(걸어서 넘음), <i>Jump up</i>(점프로 오름), <i>Too high to climb</i>, 그리고 웅크리거나 서서 엄폐가 되는지 표시합니다. 램프는 경사 각도와 걸을 수 있는지 보여줍니다.</p></div>
+<div class="scroll"><table>
+<thead><tr><th>값 (Project Settings › Character)</th><th style="text-align:right">기본</th></tr></thead>
+<tbody>
+<tr><td>키</td><td class="n">180 cm</td></tr><tr><td>몸 반지름</td><td class="n">34 cm</td></tr><tr><td>웅크린 키</td><td class="n">120 cm</td></tr><tr><td>걸어 오르는 최대 높이</td><td class="n">45 cm</td></tr><tr><td>점프 높이</td><td class="n">120 cm</td></tr><tr><td>점프 거리</td><td class="n">350 cm</td></tr><tr><td>걸을 수 있는 경사</td><td class="n">44.77°</td></tr>
+</tbody></table></div>
+</div>
+</div></section>
+
+<section class="band" id="outliner"><div class="wrap">
+<h2>Greybox Outliner</h2>
+<p>툴바의 <span class="ui">List</span> 또는 <span class="ui">Window</span> 메뉴에서 엽니다. 레벨의 블록이 종류별 그룹(Box, Ramp, Stairs, Pipe…)으로 나열되고, 뷰포트 선택과 양방향으로 맞춰집니다.</p>
+<ul class="plain">
+<li><b>눈</b>: 에디터에서 숨기기 (게임에서는 항상 보임). <b>자물쇠</b>: 뷰포트 클릭으로 선택되지 않게 잠금 (잠가도 스냅과 놓기 표면으로는 쓰임). 그룹 줄에서 누르면 그룹 전체에 적용.</li>
+<li>이름 바꾸기: 이름 칸에서 바로 고치거나 <kbd>F2</kbd>. 더블클릭: 카메라 맞추기. <kbd>Delete</kbd>: 삭제. 검색창으로 이름 찾기.</li>
+</ul>
+</div></section>
+
+<section class="band" id="bake"><div class="wrap">
+<h2>베이크 (스태틱 메시로)</h2>
+<div class="cols">
+<div><p>패널의 <span class="ui">Bake</span> 섹션에서 보이는 그대로(구멍, 둥근 모서리, 휘기 포함) 색과 충돌이 있는 스태틱 메시 애셋과 액터를 만듭니다. 실행 취소 한 번으로 되돌릴 수 있습니다.</p>
+<ul class="plain">
+<li><span class="ui">Merge into One</span>: 선택한 블록을 하나로 (색이 다르면 색마다 하나). 피벗은 전체의 바닥 중앙.</li>
+<li><span class="ui">Per Block</span>: 블록마다 하나, 각자의 피벗과 회전 유지.</li>
+<li><span class="ui">Delete original blocks</span>: 기본으로 켜져 있음.</li>
+</ul></div>
+<div><div class="scroll"><table>
+<thead><tr><th>만들어지는 것</th><th>위치·이름</th></tr></thead>
+<tbody>
+<tr><td>메시</td><td><code>/Game/GreyboxBaked/레벨이름/SM_GBK_레벨_종류</code></td></tr>
+<tr><td>머티리얼</td><td><code>/Game/GreyboxBaked/Materials/MI_GBK_Color_…</code> (색 조합마다 공유)</td></tr>
+<tr><td>액터</td><td>아웃라이너 폴더 <code>GreyboxBaked</code></td></tr>
+</tbody></table></div>
+<p class="small">구멍 블록과 Mesh 모양 스플라인은 베이크하지 않습니다. 폴더는 설정의 Bake Output Folder에서 바꿉니다.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="world"><div class="wrap">
+<h2>청크와 저장</h2>
+<p>블록은 수평 격자 칸마다 하나씩 자동으로 생기는 청크 액터(<code>Greybox_X_Y</code>, 아웃라이너 폴더 <code>Greybox</code>)에 저장됩니다. 칸 크기는 기본 6400cm입니다. 칸을 나누기 때문에 한 파일을 여러 사람이 동시에 건드리는 일이 줄고, 큰 월드에서도 나눠 불러올 수 있습니다. 블록을 다른 칸으로 옮기면 놓는 순간 그 칸의 청크로 넘어갑니다.</p>
+<p>단순 도형은 인스턴스로 그려 가볍고, 계단·스플라인·구멍이 뚫린 블록 같은 생성 도형은 레벨을 열 때 다시 만들어지므로 저장 파일이 작습니다. 청크는 BlockAll 충돌, 정적, 내비게이션에 영향을 줍니다.</p>
+</div></section>
+
+<section class="band" id="limits"><div class="wrap">
+<h2>제한값</h2>
+<div class="scroll"><table>
+<thead><tr><th>항목</th><th style="text-align:right">한도</th><th>항목</th><th style="text-align:right">한도</th></tr></thead>
+<tbody>
+<tr><td>폴리곤 점</td><td class="n">64</td><td>스플라인 점</td><td class="n">512</td></tr>
+<tr><td>모델링 블록 꼭짓점</td><td class="n">512</td><td>계단 단 수</td><td class="n">2–1000</td></tr>
+<tr><td>단 높이</td><td class="n">5–60 cm</td><td>디딤 깊이</td><td class="n">10–120 cm</td></tr>
+<tr><td>계단 너비</td><td class="n">40 cm 이상</td><td>난간 높이</td><td class="n">30–200 cm</td></tr>
+<tr><td>베벨 단계</td><td class="n">0–8</td><td>Freehand 간격</td><td class="n">10–2000 cm</td></tr>
+<tr><td>스플라인 메시 반복</td><td class="n">200개</td><td>청크 칸 크기</td><td class="n">1000–100000 cm</td></tr>
+<tr><td>모서리 점 표시</td><td class="n">모서리 48개 이하</td><td>정렬선 표시</td><td class="n">선택 64개 이하</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="settings"><div class="wrap">
+<h2>설정</h2>
+<p><span class="ui">Project Settings › Plugins › GreyboxKit</span>. 바꾼 값만 프로젝트의 <code>DefaultGreyboxKit.ini</code>에 저장되어 팀이 공유합니다.</p>
+<div class="grid3">
+<div class="card"><h3>Look · Panel</h3><ul class="plain"><li>Block Grid Style: 6가지 격자 모양</li><li>Match Block Grid to Editor Grid</li><li>Number Drag Sensitivity</li></ul></div>
+<div class="card"><h3>Defaults · Colors</h3><ul class="plain"><li>New Block Pivot, New Block Colors</li><li>Favorite Colors, Favorite Grid Line Colors</li></ul></div>
+<div class="card"><h3>Modeling · Stairs · Spline</h3><ul class="plain"><li>Extrude / Inset / Outset / Bevel 기본값</li><li>새 계단 단 높이·깊이, My Stairs 목록</li><li>Draw Point Spacing</li></ul></div>
+<div class="card"><h3>Shortcuts · Character</h3><ul class="plain"><li>Toggle Snap / Modeling, Show Character Metrics, Drag to Draw Box</li><li>캐릭터 키·반지름·점프 값</li></ul></div>
+<div class="card"><h3>Structure · Bake · Assets</h3><ul class="plain"><li>Chunk Cell Size</li><li>Bake Output Folder</li><li>기본 메시·머티리얼 교체</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="help"><div class="wrap">
+<h2>문제 해결</h2>
+<div class="cols">
+<div><ul class="plain">
+<li><b>블록이 클릭되지 않음</b>: Greybox Outliner에서 잠겨 있는지 확인하세요.</li>
+<li><b>블록이 안 보임</b>: 아웃라이너의 눈이 꺼져 있을 수 있습니다. 게임에서는 항상 보입니다.</li>
+<li><b>단축키가 안 먹음</b>: 오른쪽 마우스로 카메라를 움직이는 중이거나 끄는 중에는 무시됩니다. 다른 키와 겹치면 설정에서 바꾸세요.</li>
+</ul></div>
+<div><ul class="plain">
+<li><b>휘기 점이 둘만 보임</b>: 이미 한 축으로 휜 상태입니다. 다른 축은 Bend를 0으로 돌린 뒤 쓸 수 있습니다.</li>
+<li><b>폴리곤이 안 만들어짐</b>: 선이 교차합니다. <kbd>Backspace</kbd>로 점을 지우고 다시 찍으세요.</li>
+<li><b>문의</b>: Fab 상품 페이지의 지원 링크로 연락해 주세요.</li>
+</ul></div>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">GreyboxKit 1.0.0 · Unreal Engine 5.8 · Win64</div></footer>
+</body>
+</html>
